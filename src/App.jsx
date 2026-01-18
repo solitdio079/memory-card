@@ -1,35 +1,33 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useEffect } from "react";
+import { useState } from "react";
+import CardList from "./components/CardList";
 
-function App() {
-  const [count, setCount] = useState(0)
 
+function shuffle(arr){
+  if(!arr) return []
+  const arrCopy = arr.slice(0)
+  for(let i = arrCopy.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arrCopy[i],arrCopy[j]] = [arrCopy[j],arrCopy[i]]
+  }
+  return arrCopy
+}
+export default function App() {
+  const [initialGifs, setInitialGifs] = useState()
+ 
+  useEffect(() => {
+     const url = `https://api.giphy.com/v1/gifs/trending/?api_key=${"lDQZFKI0KhZGeEpdGA3FetC54jFFsdsE"}&limit=12`
+    fetch(url, {
+      method: "GET",
+      "Content-Type": "application/json"
+    }).then(res => res.json()).then(res => {
+      setInitialGifs(res.data)
+    })
+
+  },[])
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <CardList gifList={shuffle(initialGifs)} />
     </>
-  )
+  );
 }
-
-export default App
